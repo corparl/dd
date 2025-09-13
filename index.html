@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIN Extrapolator Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #fff, #f0f8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+            to { text-shadow: 0 0 30px rgba(255,255,255,0.8); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .input-section, .results-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #4a5568;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .card-input {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            margin-left: 10px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .result-title {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-title::before {
+            content: "💳";
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .result-value {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .variations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .variation-item {
+            background: rgba(72, 187, 120, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(72, 187, 120, 0.2);
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .variation-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.2);
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%);
+            color: #c53030;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #e53e3e;
+            margin-top: 15px;
+        }
+
+        .info-panel {
+            grid-column: 1 / -1;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .method-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .method-card {
+            background: linear-gradient(135deg, #e6fffa 0%, #b2f5ea 100%);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(56, 178, 172, 0.2);
+        }
+
+        .method-card h4 {
+            color: #234e52;
+            margin-bottom: 10px;
+        }
+
+        .method-card p {
+            color: #2c7a7b;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .input-section, .results-section {
+                padding: 20px;
+            }
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-element" style="width: 60px; height: 60px; top: 10%; left: 10%; animation-delay: 0s;"></div>
+        <div class="floating-element" style="width: 40px; height: 40px; top: 20%; right: 15%; animation-delay: 2s;"></div>
+        <div class="floating-element" style="width: 80px; height: 80px; bottom: 20%; left: 15%; animation-delay: 4s;"></div>
+        <div class="floating-element" style="width: 50px; height: 50px; bottom: 30%; right: 20%; animation-delay: 1s;"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎯 BIN Extrapolator Pro</h1>
+            <p class="subtitle">Herramienta avanzada para extrapolación de números BIN</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">📊 Panel de Control</h2>
+                
+                <div class="form-group">
+                    <label for="method">Método de Extrapolación:</label>
+                    <select id="method">
+                        <option value="basico_activacion">Método Básico - Activación</option>
+                        <option value="basico_similitud">Método Básico - Similitud</option>
+                        <option value="avanzado_b10sum">Método Avanzado - B10*Sum</option>
+                        <option value="indentacion_logica">Indentación Lógica</option>
+                        <option value="materialdinverter">MaterialDInverter</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="card1">Tarjeta Principal:</label>
+                    <input type="text" id="card1" class="card-input" placeholder="0000 0000 0000 0000" maxlength="19">
+                </div>
+
+                <div class="form-group" id="card2Group">
+                    <label for="card2">Tarjeta Secundaria (para métodos que requieren 2 tarjetas):</label>
+                    <input type="text" id="card2" class="card-input" placeholder="0000 0000 0000 0000" maxlength="19">
+                </div>
+
+                <div class="form-group" id="variationsGroup">
+                    <label for="variations">Número de Variaciones a Generar:</label>
+                    <input type="text" id="variations" value="5" maxlength="2">
+                </div>
+
+                <button class="btn" onclick="processExtrapolation()">🚀 Procesar Extrapolación</button>
+                <button class="btn btn-secondary" onclick="clearAll()">🧹 Limpiar Todo</button>
+            </div>
+
+            <div class="results-section">
+                <h2 class="section-title">🎯 Resultados</h2>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Procesando extrapolación...</p>
+                </div>
+
+                <div id="results"></div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h2 class="section-title">📚 Información de Métodos</h2>
+            <div class="method-info">
+                <div class="method-card">
+                    <h4>🔹 Método Básico - Activación</h4>
+                    <p>Reemplaza los últimos 6 dígitos con X. Ideal para proteger BINs activos y extender su vida útil.</p>
+                </div>
+                <div class="method-card">
+                    <h4>🔹 Método Básico - Similitud</h4>
+                    <p>Compara dos tarjetas del mismo BIN y extrapola las diferencias. Requiere dos números de tarjeta.</p>
+                </div>
+                <div class="method-card">
+                    <h4>🔹 Método Avanzado - B10*Sum</h4>
+                    <p>Utiliza operaciones matemáticas complejas para generar extrapolaciones más precisas y efectivas.</p>
+                </div>
+                <div class="method-card">
+                    <h4>🔹 Indentación Lógica</h4>
+                    <p>Separa los dígitos en grupos específicos y elimina números centrales siguiendo patrones lógicos.</p>
+                </div>
+                <div class="method-card">
+                    <h4>🔹 MaterialDInverter</h4>
+                    <p>El método más avanzado, utiliza algoritmos complejos con multiplicaciones y extrapolación final.</p>
+                </div>
+                <div class="method-card">
+                    <h4>⚠️ Aviso Legal</h4>
+                    <p>Esta herramienta es únicamente para fines educativos y de investigación. El usuario es responsable del uso apropiado.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Clase BINExtrapolator convertida a JavaScript
+        class BINExtrapolator {
+            cleanCardNumber(cardNumber) {
+                return cardNumber.replace(/[^\dX]/g, '').toUpperCase();
+            }
+
+            formatCardNumber(cardNumber) {
+                const clean = this.cleanCardNumber(cardNumber);
+                return clean.match(/.{1,4}/g)?.join(' ') || clean;
+            }
+
+            metodoBasicoActivacion(cardNumber) {
+                const clean = this.cleanCardNumber(cardNumber);
+                if (clean.length < 16) {
+                    throw new Error("El número de tarjeta debe tener al menos 16 dígitos");
+                }
+                
+                const result = clean.substring(0, 10) + "XXXXXX";
+                return this.formatCardNumber(result);
+            }
+
+            metodoBasicoSimilitud(card1, card2) {
+                const clean1 = this.cleanCardNumber(card1);
+                const clean2 = this.cleanCardNumber(card2);
+                
+                if (clean1.length !== 16 || clean2.length !== 16) {
+                    throw new Error("Ambas tarjetas deben tener 16 dígitos");
+                }
+                
+                if (clean1.substring(0, 6) !== clean2.substring(0, 6)) {
+                    throw new Error("Las tarjetas deben tener el mismo BIN (primeros 6 dígitos)");
+                }
+                
+                let result = clean1.substring(0, 6);
+                
+                for (let i = 6; i < 16; i++) {
+                    if (clean1[i] === clean2[i]) {
+                        result += clean1[i];
+                    } else {
+                        result += "X";
+                    }
+                }
+                
+                return this.formatCardNumber(result);
+            }
+
+            metodoAvanzadoB10sum(card1, card2) {
+                const clean1 = this.cleanCardNumber(card1);
+                const clean2 = this.cleanCardNumber(card2);
+                
+                if (clean1.length !== 16 || clean2.length !== 16) {
+                    throw new Error("Ambas tarjetas deben tener 16 dígitos");
+                }
+                
+                if (clean1.substring(0, 6) !== clean2.substring(0, 6)) {
+                    throw new Error("Las tarjetas deben tener el mismo BIN");
+                }
+                
+                const base = clean1.substring(0, 8);
+                
+                const pos9Card1 = parseInt(clean1[8]);
+                const pos10Card1 = parseInt(clean1[9]);
+                const pos9Card2 = parseInt(clean2[8]);
+                const pos10Card2 = parseInt(clean2[9]);
+                
+                const sum1 = pos9Card1 + pos10Card1;
+                const sum2 = pos9Card2 + pos10Card2;
+                
+                const div1 = sum1 / 2;
+                const div2 = sum2 / 2;
+                
+                const mult1 = Math.floor(div1 * 5);
+                const mult2 = Math.floor(div2 * 5);
+                
+                const finalSum = mult1 + mult2;
+                
+                const result = base + finalSum.toString().padStart(2, '0') + "XXXXXX";
+                
+                return this.formatCardNumber(result);
+            }
+
+            metodoIndentacionLogica(cardNumber) {
+                const clean = this.cleanCardNumber(cardNumber);
+                
+                if (clean.length !== 16) {
+                    throw new Error("La tarjeta debe tener 16 dígitos");
+                }
+                
+                const binPart = clean.substring(0, 6);
+                const remaining = clean.substring(6);
+                
+                const group1 = remaining.substring(0, 3);
+                const group2 = remaining.substring(3, 7);
+                const group3 = remaining.substring(7, 10);
+                
+                const newGroup1 = group1[0] + "X" + group1[2];
+                const newGroup2 = group2[0] + "XX" + group2[3];
+                const newGroup3 = group3[0] + "X" + group3[2];
+                
+                const result = binPart + newGroup1 + newGroup2 + newGroup3 + "0";
+                
+                return this.formatCardNumber(result);
+            }
+
+            metodoMaterialDInverter(card1, card2) {
+                const clean1 = this.cleanCardNumber(card1);
+                const clean2 = this.cleanCardNumber(card2);
+                
+                if (clean1.length !== 16 || clean2.length !== 16) {
+                    throw new Error("Ambas tarjetas deben tener 16 dígitos");
+                }
+                
+                if (clean1.substring(0, 6) !== clean2.substring(0, 6)) {
+                    throw new Error("Las tarjetas deben tener el mismo BIN");
+                }
+                
+                const groupA = clean2.substring(0, 8);
+                const groupB = clean2.substring(8);
+                
+                let multiplications = [];
+                for (let i = 0; i < 8; i++) {
+                    const digitA = parseInt(groupA[i]);
+                    const digitB = parseInt(groupB[i]);
+                    const result = digitA * digitB;
+                    multiplications.push(result.toString());
+                }
+                
+                const combined = multiplications.join('');
+                const finalDigits = combined.substring(0, 8).padEnd(8, '0');
+                
+                const newCard = groupA + finalDigits;
+                
+                let result = this.metodoBasicoSimilitud(clean1, newCard);
+                
+                if (result.endsWith('X')) {
+                    result = result.slice(0, -1) + '1';
+                }
+                
+                return result;
+            }
+
+            generarVariaciones(extrapolatedBin, cantidad = 10) {
+                const clean = this.cleanCardNumber(extrapolatedBin);
+                const variations = [];
+                
+                for (let i = 0; i < cantidad; i++) {
+                    let variation = "";
+                    for (let char of clean) {
+                        if (char === 'X') {
+                            variation += Math.floor(Math.random() * 10).toString();
+                        } else {
+                            variation += char;
+                        }
+                    }
+                    variations.push(this.formatCardNumber(variation));
+                }
+                
+                return variations;
+            }
+        }
+
+        const extrapolator = new BINExtrapolator();
+
+        // Formatear entrada de tarjetas automáticamente
+        document.getElementById('card1').addEventListener('input', formatCardInput);
+        document.getElementById('card2').addEventListener('input', formatCardInput);
+
+        function formatCardInput(event) {
+            let value = event.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            event.target.value = formattedValue;
+        }
+
+        // Mostrar/ocultar campo de segunda tarjeta según el método
+        document.getElementById('method').addEventListener('change', function() {
+            const card2Group = document.getElementById('card2Group');
+            const requiresTwoCards = ['basico_similitud', 'avanzado_b10sum', 'materialdinverter'].includes(this.value);
+            card2Group.style.display = requiresTwoCards ? 'block' : 'none';
+        });
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function showError(message) {
+            return `<div class="error-message">❌ Error: ${message}</div>`;
+        }
+
+        function processExtrapolation() {
+            showLoading();
+            
+            setTimeout(() => {
+                try {
+                    const method = document.getElementById('method').value;
+                    const card1 = document.getElementById('card1').value.trim();
+                    const card2 = document.getElementById('card2').value.trim();
+                    const variationsCount = parseInt(document.getElementById('variations').value) || 5;
+                    
+                    if (!card1) {
+                        throw new Error("Debes ingresar al menos una tarjeta");
+                    }
+                    
+                    let result;
+                    let methodName;
+                    
+                    switch (method) {
+                        case 'basico_activacion':
+                            result = extrapolator.metodoBasicoActivacion(card1);
+                            methodName = "Método Básico - Activación";
+                            break;
+                        case 'basico_similitud':
+                            if (!card2) throw new Error("Este método requiere dos tarjetas");
+                            result = extrapolator.metodoBasicoSimilitud(card1, card2);
+                            methodName = "Método Básico - Similitud";
+                            break;
+                        case 'avanzado_b10sum':
+                            if (!card2) throw new Error("Este método requiere dos tarjetas");
+                            result = extrapolator.metodoAvanzadoB10sum(card1, card2);
+                            methodName = "Método Avanzado - B10*Sum";
+                            break;
+                        case 'indentacion_logica':
+                            result = extrapolator.metodoIndentacionLogica(card1);
+                            methodName = "Método Indentación Lógica";
+                            break;
+                        case 'materialdinverter':
+                            if (!card2) throw new Error("Este método requiere dos tarjetas");
+                            result = extrapolator.metodoMaterialDInverter(card1, card2);
+                            methodName = "Método MaterialDInverter";
+                            break;
+                        default:
+                            throw new Error("Método no válido");
+                    }
+                    
+                    const variations = extrapolator.generarVariaciones(result, variationsCount);
+                    
+                    const resultsHtml = `
+                        <div class="result-card">
+                            <div class="result-title">${methodName}</div>
+                            <div class="result-value">${result}</div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-title">Variaciones Generadas (${variationsCount})</div>
+                            <div class="variations-grid">
+                                ${variations.map((variation, index) => 
+                                    `<div class="variation-item">${index + 1}. ${variation}</div>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.getElementById('results').innerHTML = resultsHtml;
+                    
+                } catch (error) {
+                    document.getElementById('results').innerHTML = showError(error.message);
+                } finally {
+                    hideLoading();
+                }
+            }, 1000); // Simular tiempo de procesamiento
+        }
+
+        function clearAll() {
+            document.getElementById('card1').value = '';
+            document.getElementById('card2').value = '';
+            document.getElementById('variations').value = '5';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('method').value = 'basico_activacion';
+            document.getElementById('card2Group').style.display = 'none';
+        }
+
+        // Inicializar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('method').dispatchEvent(new Event('change'));
+        });
+    </script>
+</body>
+</html>
